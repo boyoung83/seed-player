@@ -124,6 +124,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .seg{margin-bottom:8px;padding:3px;border-radius:12px}
 .seg button{min-height:34px;font-size:15px;border-radius:10px}
 .stage{min-height:0}
+[hidden]{display:none!important}
 #app.fit .tlab{flex:none;margin-top:8px;font-size:13px;font-weight:800;color:var(--soft);text-align:center;white-space:pre;min-height:1.2em}
 #app.fit .chip{min-height:34px;font-size:13px;padding:0 12px}
 #app.fit .bar{margin-top:6px}
@@ -444,7 +445,7 @@ async function listenView(u,pane){
   if(!list.length)return;
   PL={u,list,i:0,url:null};
   const start=Math.max(0,list.findIndex(x=>!heard.has(x.id)));
-  const drawTrk=()=>{const tr=list[PL.i];$('#trk').textContent=tr?`${tr.label}${list.length>1?`  ${PL.i+1} / ${list.length}`:''}${heard.has(tr.id)?'  ✓':''}`:''};
+  const drawTrk=()=>{const tr=list[PL.i],el=$('#trk');el.hidden=list.length<2;el.textContent=tr&&list.length>1?`${tr.label}  ${PL.i+1} / ${list.length}`:''};
   const drawBtn=()=>{const p=!au.paused&&!au.ended;$('#bp').innerHTML=p?IC.pause:IC.play;$('#bp').setAttribute('aria-label',p?'멈추기':'재생')};
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
   const tick=()=>{$('#t1').textContent=fmt(au.currentTime);$('#t2').textContent=fmt(au.duration);$('#pfill').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';
