@@ -124,7 +124,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .seg{margin-bottom:8px;padding:3px;border-radius:12px}
 .seg button{min-height:34px;font-size:15px;border-radius:10px}
 .stage{min-height:0}
-#app.fit .trk{padding:6px 0 0;gap:6px}
+#app.fit .tlab{flex:none;margin-top:8px;font-size:13px;font-weight:800;color:var(--soft);text-align:center;white-space:pre;min-height:1.2em}
 #app.fit .chip{min-height:34px;font-size:13px;padding:0 12px}
 #app.fit .bar{margin-top:6px}
 #app.fit .tm{font-size:12px}
@@ -225,6 +225,7 @@ const IC={
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.5v15l12-7.5z"/></svg>',
  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></svg>',
  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.6 5H18v14h-2.4zM4 5v14l10.5-7z"/></svg>',
+ fwd5:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v4h-4"/><text x="12" y="15.5" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-family="Nunito" font-weight="800">5</text></svg>',
  back5:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v4h4"/><text x="12" y="15.5" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-family="Nunito" font-weight="800">5</text></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -398,9 +399,9 @@ async function listenView(u,pane){
   cleanup.push(()=>urls.forEach(x=>URL.revokeObjectURL(x)));
   pane.innerHTML=`<div class="seg" role="tablist"><button data-m="pic" aria-selected="${mode==='pic'}">그림 보며 듣기</button><button data-m="txt" aria-selected="${mode==='txt'}"${P?'':' disabled'}>본문 보며 듣기</button></div>
   <div class="stage" id="stage"></div>
-  ${list.length?`<div class="trk" id="trk"></div>
+  ${list.length?`<div class="tlab" id="trk"></div>
   <div class="bar"><span class="tm" id="t1">0:00</span><div class="prog" id="pbar"><i id="pfill"></i></div><span class="tm" id="t2">0:00</span></div>
-  <div class="ctl"><button class="cb" id="b5" aria-label="5초 뒤로">${IC.back5}</button><button class="cb main" id="bp" aria-label="재생">${IC.play}</button><button class="cb" id="bn" aria-label="다음 트랙">${IC.next}</button><button class="cb${slow?' on':''}" id="bs" aria-label="느리게">${IC.turtle}</button></div>
+  <div class="ctl"><button class="cb" id="b5" aria-label="5초 뒤로">${IC.back5}</button><button class="cb main" id="bp" aria-label="재생">${IC.play}</button><button class="cb" id="bn" aria-label="5초 앞으로">${IC.fwd5}</button><button class="cb${slow?' on':''}" id="bs" aria-label="느리게">${IC.turtle}</button></div>
   <p class="note" id="lnote">${slow?'느리게 듣는 중':''}</p>`:`<p class="note">이 Lesson은 음원이 아직 없어요. 단어와 시험은 할 수 있어요.</p>`}`;
   const stage=$('#stage');let pg=null,autoPage=-1,ro=null;
   const nob=`<div class="nob"><b class="h" style="font-size:24px;color:var(--ink)">책을 펴고 들어요</b><span>엄마·아빠가 자료를 넣어 주면 여기에 보여요</span></div>`;
@@ -443,7 +444,7 @@ async function listenView(u,pane){
   if(!list.length)return;
   PL={u,list,i:0,url:null};
   const start=Math.max(0,list.findIndex(x=>!heard.has(x.id)));
-  const drawTrk=()=>{$('#trk').innerHTML=list.map((x,i)=>`<button class="chip${heard.has(x.id)?' h1':''}${i===PL.i?' cur':''}" data-i="${i}">${esc(x.label)}</button>`).join('');const c=$('#trk .cur');if(c)c.scrollIntoView({block:'nearest',inline:'center'})};
+  const drawTrk=()=>{const tr=list[PL.i];$('#trk').textContent=tr?`${tr.label}${list.length>1?`  ${PL.i+1} / ${list.length}`:''}${heard.has(tr.id)?'  ✓':''}`:''};
   const drawBtn=()=>{const p=!au.paused&&!au.ended;$('#bp').innerHTML=p?IC.pause:IC.play;$('#bp').setAttribute('aria-label',p?'멈추기':'재생')};
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
   const tick=()=>{$('#t1').textContent=fmt(au.currentTime);$('#t2').textContent=fmt(au.duration);$('#pfill').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';
@@ -466,11 +467,10 @@ async function listenView(u,pane){
   cleanup.push(()=>{au.pause();saveP();au.removeEventListener('ended',onEnd);au.removeEventListener('timeupdate',onTime);au.removeEventListener('play',onPP);au.removeEventListener('pause',onPP)});
   $('#bp').onclick=()=>{if(au.paused){if(au.ended||(au.currentTime>=au.duration&&au.duration))au.currentTime=0;au.play().catch(()=>{})}else au.pause()};
   $('#b5').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-5);autoPage=-1};
-  $('#bn').onclick=()=>{if(PL.i<list.length-1)load(PL.i+1,true)};
+  $('#bn').onclick=()=>{if(au.duration){au.currentTime=Math.min(au.duration-0.2,au.currentTime+5);autoPage=-1}};
   $('#bs').onclick=()=>{slow=!slow;LS.set('slow',slow);au.playbackRate=slow?0.8:1;$('#bs').classList.toggle('on',slow);$('#lnote').textContent=slow?'느리게 듣는 중':''};
-  $('#trk').onclick=e=>{const c=e.target.closest('.chip');if(c)load(+c.dataset.i,true)};
   $('#pbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration){au.currentTime=(e.clientX-r.left)/r.width*au.duration;autoPage=-1}};
-  try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>$('#bn')&&$('#bn').click());ms.setActionHandler('seekbackward',()=>{au.currentTime=Math.max(0,au.currentTime-5)})}catch(e){}
+  try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>{if(PL.i<list.length-1)load(PL.i+1,true)});ms.setActionHandler('seekforward',()=>$('#bn')&&$('#bn').click());ms.setActionHandler('seekbackward',()=>{au.currentTime=Math.max(0,au.currentTime-5)})}catch(e){}
   load(start,false);
 }
 
