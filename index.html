@@ -328,9 +328,17 @@ function packet(u){
 const app=$('#app');
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 window.addEventListener('hashchange',render);
+function fitH(){
+  if(!app.classList.contains('fit')){app.style.height='';return}
+  const vv=window.visualViewport,H=Math.round(Math.min(window.innerHeight,vv?vv.height:1e9,document.documentElement.clientHeight||1e9));
+  app.style.height=H+'px';
+  // last-resort: if controls still overflow, shrink the picture area
+  requestAnimationFrame(()=>{const c=app.querySelector('.ctl')||app.querySelector('.note');if(!c)return;const over=c.getBoundingClientRect().bottom-H+4;if(over>0)app.style.height=(H-over)+'px'});
+}
+window.addEventListener('resize',fitH);try{window.visualViewport.addEventListener('resize',fitH)}catch(e){}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 let cleanup=[];
-function leave(){app.classList.remove('fit');for(const f of cleanup)try{f()}catch(e){}cleanup=[];try{speechSynthesis.cancel()}catch(e){}}
+function leave(){app.classList.remove('fit');app.style.height='';for(const f of cleanup)try{f()}catch(e){}cleanup=[];try{speechSynthesis.cancel()}catch(e){}}
 
 function render(){
   leave();
@@ -370,7 +378,7 @@ function renderUnit(u,tab){
   <div class="tt"><div class="k">${esc(unitKind(u))} · ${esc(unitName(u))}</div><div class="nm">${esc(unitTitle(u))}</div></div></div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-go="${u}-listen" aria-selected="${tab==='listen'}">듣기</button>${L?`<button class="tab" role="tab" data-go="${u}-words" aria-selected="${tab==='words'}">단어</button><button class="tab" role="tab" data-go="${u}-test" aria-selected="${tab==='test'}">시험</button>`:''}</div></header>
   <main class="wrap" id="pane"></main>`;
-  app.classList.toggle('fit',tab==='listen');
+  app.classList.toggle('fit',tab==='listen');fitH();
   const pane=$('#pane');
   if(tab==='listen')listenView(u,pane);else if(tab==='words')wordsMenu(u,pane);else testMenu(u,pane);
 }
