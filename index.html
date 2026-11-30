@@ -130,7 +130,8 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 #app.fit .bar{margin-top:6px}
 #app.fit .tm{font-size:12px}
 #app.fit .prog{height:8px}
-#app.fit .ctl{margin-top:6px;gap:clamp(10px,4vw,20px)}
+#app.fit .ctl{margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto minmax(0,1fr);align-items:center;gap:clamp(10px,4vw,20px)}
+#app.fit .ctl #bs{justify-self:end}
 #app.fit .cb{width:44px;height:44px}
 #app.fit .cb svg{width:22px;height:22px}
 #app.fit .cb.main{width:56px;height:56px;box-shadow:0 3px 0 #d64d30}
@@ -402,7 +403,7 @@ async function listenView(u,pane){
   <div class="stage" id="stage"></div>
   ${list.length?`<div class="tlab" id="trk"></div>
   <div class="bar"><span class="tm" id="t1">0:00</span><div class="prog" id="pbar"><i id="pfill"></i></div><span class="tm" id="t2">0:00</span></div>
-  <div class="ctl"><button class="cb" id="b5" aria-label="5초 뒤로">${IC.back5}</button><button class="cb main" id="bp" aria-label="재생">${IC.play}</button><button class="cb" id="bn" aria-label="5초 앞으로">${IC.fwd5}</button><button class="cb${slow?' on':''}" id="bs" aria-label="느리게">${IC.turtle}</button></div>
+  <div class="ctl"><span aria-hidden="true"></span><button class="cb" id="b5" aria-label="5초 뒤로">${IC.back5}</button><button class="cb main" id="bp" aria-label="재생">${IC.play}</button><button class="cb" id="bn" aria-label="5초 앞으로">${IC.fwd5}</button><button class="cb${slow?' on':''}" id="bs" aria-label="느리게">${IC.turtle}</button></div>
   <p class="note" id="lnote">${slow?'느리게 듣는 중':''}</p>`:`<p class="note">이 Lesson은 음원이 아직 없어요. 단어와 시험은 할 수 있어요.</p>`}`;
   const stage=$('#stage');let pg=null,autoPage=-1,ro=null;
   const nob=`<div class="nob"><b class="h" style="font-size:24px;color:var(--ink)">책을 펴고 들어요</b><span>엄마·아빠가 자료를 넣어 주면 여기에 보여요</span></div>`;
