@@ -86,6 +86,29 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .cb.main svg{width:44px;height:44px}
 .cb.on{background:var(--sky);color:#fff}
 .note{font-size:14px;color:var(--soft);text-align:center;margin:10px 0 0}
+#app.fit{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#app.fit .wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:12px;padding-bottom:10px;width:100%}
+.seg{display:flex;gap:6px;background:var(--panel);border-radius:16px;padding:4px;margin-bottom:10px;flex:none}
+.seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font:18px "Jua",sans-serif;color:var(--soft)}
+.seg button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button:disabled{opacity:.4}
+.stage{flex:1;min-height:160px;position:relative;border-radius:18px;background:var(--panel);overflow:hidden}
+.stage .pages{height:100%}
+.stage .pg{height:100%;padding:6px}
+.stage .nob{height:100%}
+.ptxt{position:absolute;inset:0;overflow:hidden;padding:.8em 1em;background:#fff;color:#1f2a22;font-family:"Nunito","Pretendard",sans-serif;line-height:1.45}
+.ptxt h2{font:1.35em/1.15 "Jua",sans-serif;color:#3f8a2c;margin:0 0 .5em}
+.ptxt p{margin:0 0 .6em}
+.ptxt mark{background:#d4efc0;color:inherit;border-radius:.25em;box-shadow:0 0 0 .12em #d4efc0}
+.ptxt .dlg{background:#eef7e7;border-radius:.8em;padding:.5em .8em;font-size:.88em}
+.ptxt .dlg div{display:flex;gap:.5em}.ptxt .dlg b{color:#3f8a2c}
+#app.fit .trk{padding:8px 0 2px;flex:none}
+#app.fit .bar,#app.fit .ctl{flex:none}
+#app.fit .ctl{margin-top:8px}
+#app.fit .cb{width:54px;height:54px}
+#app.fit .cb.main{width:74px;height:74px}
+#app.fit .cb.main svg{width:36px;height:36px}
+#app.fit .note{margin:4px 0 0;min-height:1.2em;flex:none}
 /* words & tests */
 .menu{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .mb{display:flex;align-items:center;gap:14px;min-height:84px;border:0;border-radius:20px;padding:14px 18px;text-align:left;background:var(--panel);border:2px solid var(--line)}
@@ -123,6 +146,15 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .ans{display:grid;gap:4px}
 .ans .word{font-size:clamp(36px,10vw,56px)}
 .ans .mean{font-size:clamp(24px,7vw,34px)}
+.ql{font-weight:800;color:var(--soft)}
+.ain{width:100%;max-width:420px;min-height:60px;border-radius:16px;border:3px solid var(--line);background:var(--bg);font:30px "Jua",sans-serif;text-align:center;padding:0 12px}
+.ain:focus{outline:none;border-color:var(--sky)}
+.rl{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%;max-width:480px;text-align:left}
+.rl li{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 12px;background:var(--bg);border:2px solid var(--line)}
+.rl li.ok{border-color:color-mix(in srgb,var(--good) 50%,transparent)}.rl li.no{border-color:color-mix(in srgb,var(--bad) 50%,transparent)}
+.rl li div{flex:1;display:grid}.rl b{font-size:18px}.rl span{font-size:15px}.rl small{font-size:14px;color:var(--soft)}
+.ox{width:48px;height:48px;border-radius:50%;border:0;font:26px "Jua",sans-serif;color:#fff;flex:none}
+.rl li.ok .ox{background:var(--good)}.rl li.no .ox{background:var(--bad)}
 .score{font:clamp(72px,22vw,120px)/1 "Jua",sans-serif;color:var(--coral)}
 .wl{list-style:none;padding:0;margin:0;display:grid;gap:6px;width:100%;max-width:420px}
 .wl li{display:flex;justify-content:space-between;gap:10px;background:var(--bg);border-radius:12px;padding:8px 14px;font-weight:800}
@@ -233,7 +265,7 @@ async function entryBlob(file,en){
 let db=null;
 function openDB(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('seed1',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>{for(const s of['audio','photos','meta'])r.result.createObjectStore(s)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),q=fn(t.objectStore(store));let v;if(q)q.onsuccess=()=>v=q.result;t.oncomplete=()=>res(v);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
-let lib=[],words={},photos={};
+let lib=[],words={},photos={},passages={};
 const saveMeta=(k,v)=>tx('meta','readwrite',s=>s.put(v,k));
 let heard=new Set(LS.get('heard',[])),pos=LS.get('pos',{}),wdone=new Set(LS.get('wdone',[])),tests=LS.get('tests',{}),wrong=LS.get('wrong',{}),lastU=LS.get('lastU',null),slow=LS.get('slow',false);
 const saveP=()=>{LS.set('heard',[...heard]);LS.set('wdone',[...wdone]);LS.set('tests',tests);LS.set('wrong',wrong);LS.set('pos',pos)};
@@ -272,7 +304,7 @@ function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 window.addEventListener('hashchange',render);
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){go(g.dataset.go)}});
 let cleanup=[];
-function leave(){for(const f of cleanup)try{f()}catch(e){}cleanup=[];try{speechSynthesis.cancel()}catch(e){}}
+function leave(){app.classList.remove('fit');for(const f of cleanup)try{f()}catch(e){}cleanup=[];try{speechSynthesis.cancel()}catch(e){}}
 
 function render(){
   leave();
@@ -312,6 +344,7 @@ function renderUnit(u,tab){
   <div class="tt"><div class="k">${esc(unitKind(u))} · ${esc(unitName(u))}</div><div class="nm">${esc(unitTitle(u))}</div></div></div>
   <div class="tabs" role="tablist"><button class="tab" role="tab" data-go="${u}-listen" aria-selected="${tab==='listen'}">듣기</button>${L?`<button class="tab" role="tab" data-go="${u}-words" aria-selected="${tab==='words'}">단어</button><button class="tab" role="tab" data-go="${u}-test" aria-selected="${tab==='test'}">시험</button>`:''}</div></header>
   <main class="wrap" id="pane"></main>`;
+  app.classList.toggle('fit',tab==='listen');
   const pane=$('#pane');
   if(tab==='listen')listenView(u,pane);else if(tab==='words')wordsMenu(u,pane);else testMenu(u,pane);
 }
@@ -319,25 +352,58 @@ function renderUnit(u,tab){
 /* ---------- listen ---------- */
 const au=new Audio();au.preload='auto';
 let PL={u:null,list:[],i:0,url:null};
+function fmtPassage(s){
+  let h=esc(s).replace(/&#39;/g,'’').replace(/(^|[\s(|])&quot;/g,'$1“').replace(/&quot;/g,'”');
+  return h.replace(/\[(.+?)\]/g,'<mark>$1</mark>').replace(/\|/g,'<br>');
+}
 async function listenView(u,pane){
-  const list=tracks(u),ph=photos[u]||[];
+  const list=tracks(u),ph=photos[u]||[],P=passages[u];
+  let mode=LS.get('lmode','pic');if(mode==='txt'&&!P)mode='pic';
   const urls=[];
   for(const k of ph){try{const b=await tx('photos','readonly',s=>s.get(k));if(b)urls.push(URL.createObjectURL(b))}catch(e){}}
   cleanup.push(()=>urls.forEach(x=>URL.revokeObjectURL(x)));
-  pane.innerHTML=`<div class="book">${urls.length?`<div class="pages" id="pages">${urls.map((x,i)=>`<div class="pg"><img src="${x}" alt="책 ${i+1}쪽"></div>`).join('')}</div>
-   <div class="pgn"><button id="pl" aria-label="이전 쪽">${IC.left}</button><span id="pc">1 / ${urls.length}</span><button id="pr" aria-label="다음 쪽">${IC.right}</button></div>`
-   :`<div class="nob"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="26" width="46" height="68" rx="6" fill="${hue(u)}"/><rect x="60" y="26" width="46" height="68" rx="6" fill="${hue(u)}" opacity=".75"/><rect x="20" y="34" width="34" height="52" rx="3" fill="#fff"/><rect x="66" y="34" width="34" height="52" rx="3" fill="#fff"/><path d="M26 44h22M26 52h22M26 60h16M72 44h22M72 52h22M72 60h16" stroke="#cfd8e3" stroke-width="3" stroke-linecap="round"/></svg><b class="h" style="font-size:24px;color:var(--ink)">책을 펴고 들어요</b><span>엄마·아빠가 책 사진을 넣어 주면 여기에 보여요</span></div>`}</div>
+  pane.innerHTML=`<div class="seg" role="tablist"><button data-m="pic" aria-selected="${mode==='pic'}">그림 보며 듣기</button><button data-m="txt" aria-selected="${mode==='txt'}"${P?'':' disabled'}>본문 보며 듣기</button></div>
+  <div class="stage" id="stage"></div>
   ${list.length?`<div class="trk" id="trk"></div>
   <div class="bar"><span class="tm" id="t1">0:00</span><div class="prog" id="pbar"><i id="pfill"></i></div><span class="tm" id="t2">0:00</span></div>
   <div class="ctl"><button class="cb" id="b5" aria-label="5초 뒤로">${IC.back5}</button><button class="cb main" id="bp" aria-label="재생">${IC.play}</button><button class="cb" id="bn" aria-label="다음 트랙">${IC.next}</button><button class="cb${slow?' on':''}" id="bs" aria-label="느리게">${IC.turtle}</button></div>
   <p class="note" id="lnote">${slow?'느리게 듣는 중':''}</p>`:`<p class="note">이 Lesson은 음원이 아직 없어요. 단어와 시험은 할 수 있어요.</p>`}`;
-  if(urls.length){
-    const pg=$('#pages'),cnt=()=>Math.round(pg.scrollLeft/pg.clientWidth);
-    const upd=()=>$('#pc').textContent=`${cnt()+1} / ${urls.length}`;
-    pg.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
-    $('#pl').onclick=()=>pg.scrollTo({left:(cnt()-1)*pg.clientWidth,behavior:'smooth'});
-    $('#pr').onclick=()=>pg.scrollTo({left:(cnt()+1)*pg.clientWidth,behavior:'smooth'});
+  const stage=$('#stage');let pg=null,autoPage=-1,ro=null;
+  const nob=`<div class="nob"><b class="h" style="font-size:24px;color:var(--ink)">책을 펴고 들어요</b><span>엄마·아빠가 자료를 넣어 주면 여기에 보여요</span></div>`;
+  const cnt=()=>pg?Math.round(pg.scrollLeft/pg.clientWidth):0;
+  const goPage=(n,smooth=true)=>{if(!pg)return;n=Math.max(0,Math.min(n,urls.length-1));pg.scrollTo({left:n*pg.clientWidth,behavior:smooth?'smooth':'auto'})};
+  function drawStage(){
+    if(ro){ro.disconnect();ro=null}
+    if(mode==='pic'){
+      if(!urls.length){stage.innerHTML=nob;pg=null;return}
+      stage.innerHTML=`<div class="pages" id="pages">${urls.map((x,i)=>`<div class="pg"><img src="${x}" alt="그림 ${i+1}"></div>`).join('')}</div>
+       ${urls.length>1?`<div class="pgn"><button id="pl" aria-label="이전 그림">${IC.left}</button><span id="pc">1 / ${urls.length}</span><button id="pr" aria-label="다음 그림">${IC.right}</button></div>`:''}`;
+      pg=$('#pages');autoPage=-1;
+      if(urls.length>1){const upd=()=>{const c=$('#pc');if(c)c.textContent=`${cnt()+1} / ${urls.length}`};
+        pg.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});
+        $('#pl').onclick=()=>goPage(cnt()-1);$('#pr').onclick=()=>goPage(cnt()+1)}
+      syncPage(false);
+    }else{
+      pg=null;
+      stage.innerHTML=`<div class="ptxt" id="ptxt"><h2>${fmtPassage(P.t)}</h2>${P.p.map(x=>`<p>${fmtPassage(x)}</p>`).join('')}
+       ${P.d&&P.d.length?`<div class="dlg">${P.d.map((x,i)=>`<div><b>${'AB'[i%2]}:</b><span>${fmtPassage(x)}</span></div>`).join('')}</div>`:''}</div>`;
+      const t=$('#ptxt');
+      const fit=()=>{let lo=10,hi=40;for(let k=0;k<12;k++){const m=(lo+hi)/2;t.style.fontSize=m+'px';if(t.scrollHeight<=t.clientHeight+1&&t.scrollWidth<=t.clientWidth+1)lo=m;else hi=m}t.style.fontSize=lo+'px'};
+      fit();ro=new ResizeObserver(()=>fit());ro.observe(stage);
+    }
   }
+  cleanup.push(()=>{if(ro)ro.disconnect()});
+  // page that the passage narration is on (by share of text on page 1)
+  function syncPage(smooth=true){
+    if(mode!=='pic'||!pg||urls.length<2||!list.length)return;
+    const tr=list[PL.i];if(!tr||!/^본문$/.test(tr.label)||!P||!(P.s<P.p.length)||!au.duration)return;
+    const a=P.p.slice(0,P.s).join('').length,b=P.p.join('').length;
+    const n=au.currentTime>=au.duration*(a/b)?1:0;
+    if(n!==autoPage){autoPage=n;goPage(n,smooth)}
+  }
+  pane.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;mode=b.dataset.m;LS.set('lmode',mode);
+    pane.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-selected',x===b));drawStage()};
+  drawStage();
   if(!list.length)return;
   PL={u,list,i:0,url:null};
   const start=Math.max(0,list.findIndex(x=>!heard.has(x.id)));
@@ -345,9 +411,9 @@ async function listenView(u,pane){
   const drawBtn=()=>{const p=!au.paused&&!au.ended;$('#bp').innerHTML=p?IC.pause:IC.play;$('#bp').setAttribute('aria-label',p?'멈추기':'재생')};
   const fmt=s=>{s=Math.max(0,Math.floor(s||0));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
   const tick=()=>{$('#t1').textContent=fmt(au.currentTime);$('#t2').textContent=fmt(au.duration);$('#pfill').style.width=(au.duration?au.currentTime/au.duration*100:0)+'%';
-    const tr=PL.list[PL.i];if(tr&&au.duration>60&&au.currentTime>5)pos[tr.id]=au.currentTime};
+    const tr=PL.list[PL.i];if(tr&&au.duration>60&&au.currentTime>5)pos[tr.id]=au.currentTime;syncPage()};
   async function load(i,play){
-    PL.i=Math.max(0,Math.min(i,list.length-1));const tr=list[PL.i];let b=null;
+    PL.i=Math.max(0,Math.min(i,list.length-1));const tr=list[PL.i];let b=null;autoPage=-1;
     try{b=await tx('audio','readonly',s=>s.get(tr.id))}catch(e){}
     if(!b){$('#lnote').textContent='음원 파일을 찾을 수 없어요';return}
     if(PL.url)URL.revokeObjectURL(PL.url);PL.url=URL.createObjectURL(b);au.src=PL.url;
@@ -363,11 +429,11 @@ async function listenView(u,pane){
   au.addEventListener('ended',onEnd);au.addEventListener('timeupdate',onTime);au.addEventListener('play',onPP);au.addEventListener('pause',onPP);
   cleanup.push(()=>{au.pause();saveP();au.removeEventListener('ended',onEnd);au.removeEventListener('timeupdate',onTime);au.removeEventListener('play',onPP);au.removeEventListener('pause',onPP)});
   $('#bp').onclick=()=>{if(au.paused){if(au.ended||(au.currentTime>=au.duration&&au.duration))au.currentTime=0;au.play().catch(()=>{})}else au.pause()};
-  $('#b5').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-5)};
+  $('#b5').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-5);autoPage=-1};
   $('#bn').onclick=()=>{if(PL.i<list.length-1)load(PL.i+1,true)};
   $('#bs').onclick=()=>{slow=!slow;LS.set('slow',slow);au.playbackRate=slow?0.8:1;$('#bs').classList.toggle('on',slow);$('#lnote').textContent=slow?'느리게 듣는 중':''};
   $('#trk').onclick=e=>{const c=e.target.closest('.chip');if(c)load(+c.dataset.i,true)};
-  $('#pbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration)au.currentTime=(e.clientX-r.left)/r.width*au.duration};
+  $('#pbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(au.duration){au.currentTime=(e.clientX-r.left)/r.width*au.duration;autoPage=-1}};
   try{const ms=navigator.mediaSession;ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());ms.setActionHandler('nexttrack',()=>$('#bn')&&$('#bn').click());ms.setActionHandler('seekbackward',()=>{au.currentTime=Math.max(0,au.currentTime-5)})}catch(e){}
   load(start,false);
 }
@@ -462,31 +528,50 @@ function testMenu(u,pane){
   const W=words[u]||[];if(!W.length)return noWords(pane);
   const H=(tests[u]||[]).slice(-6).reverse();
   pane.innerHTML=`<div class="menu">
-   <button class="mb" id="t1"><span class="ic" style="background:var(--sky)">A</span><span><b>듣고 뜻 쓰기</b><span>영어를 듣고 종이에 한글 뜻을 써요</span></span></button>
-   <button class="mb" id="t2"><span class="ic" style="background:var(--coral)">B</span><span><b>뜻 보고 영어 쓰기</b><span>한글 뜻을 보고 종이에 영어를 써요</span></span></button></div>
-   <p class="note">종이와 연필을 준비해요. ${Math.min(10,W.length)}문제예요.</p>
+   <button class="mb" id="t1"><span class="ic" style="background:var(--sky)">A</span><span><b>듣고 뜻 쓰기</b><span>영어를 보고 들으며 한글 뜻을 써요</span></span></button>
+   <button class="mb" id="t2"><span class="ic" style="background:var(--coral)">B</span><span><b>뜻 보고 영어 쓰기</b><span>한글 뜻을 보고 영어 단어를 써요</span></span></button></div>
+   <p class="note">${Math.min(10,W.length)}문제예요. 다 쓰면 앱이 채점해 줘요.</p>
    ${H.length?`<div class="hist"><b class="h" style="font-size:20px">지난 시험</b>${H.map(r=>`<div><span>${esc(r.d)} · ${r.m==='a'?'듣고 뜻':'뜻 보고 영어'}</span><b>${r.s}/${r.n}</b></div>`).join('')}</div>`:''}`;
   $('#t1').onclick=()=>exam(u,pane,'a');$('#t2').onclick=()=>exam(u,pane,'b');
 }
+const normKo=s=>String(s).replace(/\(.*?\)/g,'').replace(/[~\s.,!?'"’“”]/g,'');
+const stemKo=s=>s.replace(/(해요|해|하다|다|요)$/,m=>m.startsWith('해')||m==='하다'?'하':'');
+function gradeKo(ans,ko){
+  const a=normKo(ans);if(!a)return false;
+  const vs=String(ko).split(/[,/]/).map(normKo).filter(Boolean);vs.push(normKo(ko));
+  return vs.some(v=>a===v||stemKo(a)===stemKo(v)||(a.length>=2&&(v.includes(a)||a.includes(v))));
+}
+const normEn=s=>String(s).toLowerCase().replace(/[^a-z' ]/g,'').replace(/\s+/g,' ').trim();
 function exam(u,pane,mode,only){
-  const W=only||shuffle(words[u]).slice(0,10);let i=0,open=false;const res=[];
-  const ask=w=>{if(mode==='a'){say(w.en);setTimeout(()=>say(w.en),2200)}else say(firstKo(w.ko),'ko-KR')};
+  const W=only||shuffle(words[u]).slice(0,10);let i=0;const ans=[];
+  const ask=w=>{if(mode==='a')say(w.en);else say(firstKo(w.ko),'ko-KR')};
   const draw=()=>{const w=W[i];
-   pane.innerHTML=`<div class="card">${dots(W.length,i,res)}<div class="qn">${i+1}번 문제</div>
-    ${mode==='a'?`<button class="spk" id="sp" aria-label="다시 듣기">${IC.speak}</button><p style="margin:0">종이에 <b>${i+1}번</b> 뜻을 써요</p>`:`<div class="mean">${esc(w.ko)}</div><p style="margin:0">종이에 <b>${i+1}번</b> 영어 단어를 써요</p>`}
-    ${open?`<div class="ans"><div class="word">${esc(w.en)}</div><div class="mean">${esc(w.ko)}</div></div><p style="margin:0">내 답이 맞았나요?</p><div class="row"><button class="btn ok" id="o" aria-label="맞았어요">O</button><button class="btn no" id="x" aria-label="틀렸어요">X</button></div>`
-    :`<div class="row">${mode==='b'?`<button class="btn gh" id="sp2">읽어 주기</button>`:''}<button class="btn" id="op">다 썼어요, 정답 보기</button></div>`}</div>`;
-   if($('#sp'))$('#sp').onclick=()=>say(w.en);if($('#sp2'))$('#sp2').onclick=()=>say(firstKo(w.ko),'ko-KR');
-   if(!open)$('#op').onclick=()=>{open=true;draw();say(w.en)};
-   else{const next=ok=>{res[i]=ok;if(ok)fixWrong(u,w.en);else addWrong(u,w.en);i++;open=false;if(i<W.length){draw();ask(W[i])}else done()};$('#o').onclick=()=>next(true);$('#x').onclick=()=>next(false)}};
-  const done=()=>{const s=res.filter(Boolean).length,d=new Date(),ds=`${d.getMonth()+1}/${d.getDate()}`;
-   if(!only){tests[u]=tests[u]||[];tests[u].push({d:ds,m:mode,s,n:W.length});tests[u]=tests[u].slice(-30);saveP()}
-   const bad=W.filter((w,k)=>!res[k]);
-   pane.innerHTML=`<div class="card"><div class="qn">${only?'틀린 것 다시 보기':'시험 끝!'}</div><div class="score">${s}/${W.length}</div>
-    <div class="fb ${s===W.length?'g':''}">${s===W.length?'만점이에요!':s>=W.length*.8?'아주 잘했어요!':'틀린 단어를 다시 연습해요'}</div>
-    ${bad.length?`<ul class="wl">${bad.map(w=>`<li><span>${esc(w.en)}</span><span>${esc(w.ko)}</span></li>`).join('')}</ul>`:''}
-    <div class="row">${bad.length?`<button class="btn" id="rb">틀린 것만 다시</button>`:''}<button class="btn gh" id="bk">시험 메뉴</button></div></div>`;
-   if(bad.length)$('#rb').onclick=()=>exam(u,pane,mode,shuffle(bad));$('#bk').onclick=()=>testMenu(u,pane)};
+   pane.innerHTML=`<form class="card" id="qf" autocomplete="off">${dots(W.length,i,[])}<div class="qn">${i+1} / ${W.length}</div>
+    ${mode==='a'?`<div class="word">${esc(w.en)}</div><button type="button" class="spk" id="sp" aria-label="다시 듣기">${IC.speak}</button><label class="ql" for="ai">한글 뜻을 써요</label>`
+    :`<div class="mean">${esc(w.ko)}</div><button type="button" class="spk" id="sp" aria-label="다시 듣기">${IC.speak}</button><label class="ql" for="ai">영어 단어를 써요</label>`}
+    <input class="ain" id="ai" ${mode==='b'?'lang="en" autocapitalize="off" autocorrect="off" spellcheck="false"':'lang="ko"'} value="${esc(ans[i]||'')}">
+    <div class="row">${i>0?'<button type="button" class="btn gh" id="pv">이전</button>':''}<button class="btn" id="nx">${i<W.length-1?'다음':'다 했어요, 채점!'}</button></div></form>`;
+   const inp=$('#ai');setTimeout(()=>inp.focus(),50);
+   $('#sp').onclick=()=>ask(w);
+   if($('#pv'))$('#pv').onclick=()=>{ans[i]=inp.value;i--;draw()};
+   $('#qf').onsubmit=e=>{e.preventDefault();ans[i]=inp.value.trim();i++;if(i<W.length){draw();ask(W[i])}else done()};
+  };
+  let rec=null;
+  const done=()=>{
+   const res=W.map((w,k)=>mode==='a'?gradeKo(ans[k]||'',w.ko):normEn(ans[k]||'')===normEn(w.en));
+   const d=new Date(),ds=`${d.getMonth()+1}/${d.getDate()}`;
+   if(!only){tests[u]=tests[u]||[];rec={d:ds,m:mode,s:0,n:W.length};tests[u].push(rec);tests[u]=tests[u].slice(-30)}
+   const paint=()=>{const s=res.filter(Boolean).length;if(rec)rec.s=s;
+    W.forEach((w,k)=>res[k]?fixWrong(u,w.en):addWrong(u,w.en));saveP();
+    pane.innerHTML=`<div class="card"><div class="qn">${only?'틀린 것 다시 보기':'채점 결과'}</div><div class="score">${s}/${W.length}</div>
+     <div class="fb ${s===W.length?'g':''}">${s===W.length?'만점이에요!':s>=W.length*.8?'아주 잘했어요!':'틀린 단어를 다시 연습해요'}</div>
+     <ul class="rl">${W.map((w,k)=>`<li class="${res[k]?'ok':'no'}"><div><b>${esc(w.en)}</b><span>${esc(w.ko)}</span><small>내 답: ${esc(ans[k]||'(빈칸)')}</small></div><button class="ox" data-k="${k}" aria-label="채점 바꾸기">${res[k]?'O':'X'}</button></li>`).join('')}</ul>
+     <p class="note" style="margin:0">채점이 이상하면 O·X를 눌러 바꿀 수 있어요</p>
+     <div class="row">${res.some(r=>!r)?`<button class="btn" id="rb">틀린 것만 다시</button>`:''}<button class="btn gh" id="bk">시험 메뉴</button></div></div>`;
+    pane.querySelector('.rl').onclick=e=>{const b=e.target.closest('.ox');if(!b)return;res[+b.dataset.k]=!res[+b.dataset.k];paint()};
+    if($('#rb'))$('#rb').onclick=()=>exam(u,pane,mode,shuffle(W.filter((w,k)=>!res[k])));$('#bk').onclick=()=>testMenu(u,pane)};
+   paint();
+  };
   draw();ask(W[0]);
 }
 
@@ -545,13 +630,14 @@ function renderParent(){
   $('#thumbs').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del,u=$('#pu').value;await tx('photos','readwrite',s=>s.delete(k));photos[u]=(photos[u]||[]).filter(x=>x!==k);await saveMeta('photos',photos);drawP()};
   twoTap($('#pdel'),'이 단원 사진 모두 지우기',async()=>{const u=$('#pu').value;for(const k of photos[u]||[])await tx('photos','readwrite',s=>s.delete(k));photos[u]=[];await saveMeta('photos',photos);drawP()});
   twoTap($('#c1'),'학습 기록 지우기',()=>{heard=new Set();pos={};wdone=new Set();tests={};wrong={};saveP();for(const k of Object.keys(localStorage))if(k.startsWith('seed1.pr.'))try{localStorage.removeItem(k)}catch(e){}drawT()});
-  twoTap($('#c2'),'모든 데이터 지우기',async()=>{for(const s of['audio','photos','meta'])await tx(s,'readwrite',x=>x.clear());lib=[];words={};photos={};heard=new Set();pos={};wdone=new Set();tests={};wrong={};saveP();go('home')});
+  twoTap($('#c2'),'모든 데이터 지우기',async()=>{for(const s of['audio','photos','meta'])await tx(s,'readwrite',x=>x.clear());lib=[];words={};photos={};passages={};heard=new Set();pos={};wdone=new Set();tests={};wrong={};saveP();go('home')});
 }
 async function importPack(f,msg){
   const ents=await readZip(f),imgs=[],touched=new Set();let np=0,nw=0;
   for(const en of ents){const name=en.name.split('/').pop();
     const m=name.match(/^([LC])(\d+)[-_](\d+)\.(jpe?g|png|webp)$/i);
     if(m){imgs.push({en,u:m[1].toUpperCase()+(+m[2]),p:+m[3]});continue}
+    if(/passages\.json$/i.test(name)){try{const b=await entryBlob(f,en),o=JSON.parse(await b.text());for(const k of Object.keys(o))if(/^[LC]\d+$/.test(k))passages[k]=o[k];await saveMeta('passages',passages)}catch(e){}continue}
     if(/\.txt$/i.test(name)&&!name.startsWith('._')){const b=await entryBlob(f,en),parsed=parseWords(await b.text());for(const k of Object.keys(parsed))if(parsed[k].length){words[k]=parsed[k];nw+=parsed[k].length}}}
   imgs.sort((a,b)=>a.u.localeCompare(b.u)||a.p-b.p);
   for(const it of imgs){
@@ -569,7 +655,7 @@ async function shrink(file){
 }
 
 (async()=>{
-  try{db=await openDB();lib=(await tx('meta','readonly',s=>s.get('lib')))||[];words=(await tx('meta','readonly',s=>s.get('words')))||{};photos=(await tx('meta','readonly',s=>s.get('photos')))||{}}
+  try{db=await openDB();lib=(await tx('meta','readonly',s=>s.get('lib')))||[];words=(await tx('meta','readonly',s=>s.get('words')))||{};photos=(await tx('meta','readonly',s=>s.get('photos')))||{};passages=(await tx('meta','readonly',s=>s.get('passages')))||{}}
   catch(e){app.innerHTML='<div class="wrap"><div class="empty">이 브라우저에서는 저장 공간을 쓸 수 없어요. 크롬에서 열어 주세요.</div></div>';return}
   render();
 })();
