@@ -175,7 +175,7 @@ const IC={
  speak:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
  turtle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a7 6 0 0 1 14 0z"/><path d="M18 13h2.5a1.5 1.5 0 0 0 0-3H19M6 15l-1 3M15 15l1 3"/></svg>'
 };
-const LT={1:"Tom's Family Likes Grapes!",2:"Tom's Family Picture",3:"Tom's Drawing",4:"Tom's Favorite Place",5:"Nose to the Rescue"};
+const LT={1:"Tom's Family Likes Grapes!",2:"Tom's Family Picture",3:"Tom's Drawing",4:"Tom's Favorite Place",5:"Nose to the Rescue",6:"The Thing in the Dark",7:"Soup Surprise",8:"Super-Hearing Animals"};
 const CT={1:"Mary's Birthday Surprise",2:"Bobby and the Bucket",3:"The Purple Stranger"};
 const HUES=['#2b86d9','#ff6b4a','#2fa84a','#9b59d0','#e0a000','#e0487a','#16a5a5','#7a6cf0'];
 
@@ -184,6 +184,8 @@ function parseName(path){
   const f=String(path).split('/').pop().replace(/\s*\(\d+\)(?=\.[a-z0-9]+$)/i,'');const base=f.replace(/\.[a-z0-9]+$/i,'');
   let m=f.match(/lesson\s*0*(\d+)[_\- ]+0*(\d+)(?:[_\- ]+([a-z]+))?(?:[_\- ]+([a-z0-9]+))?/i);
   if(m){let lab=[m[3]||'',m[4]||''].join(' ').trim();if(/^song$/i.test(lab))lab='노래';return{unit:'L'+(+m[1]),ord:+m[2],label:lab||('트랙 '+(+m[2])),f}}
+  m=f.match(/lesson\s*0*(\d+)[_\- ]+([a-z]+)/i);
+  if(m){const w=m[2];return{unit:'L'+(+m[1]),ord:/^passage$/i.test(w)?0:800,label:/^passage$/i.test(w)?'본문':w,f}}
   m=f.match(/creative[_\- ]?reading.*?b(?:oo)?k\s*0*(\d+)/i);
   if(m)return{unit:'C'+(+m[1]),ord:1,label:'이야기',f};
   m=f.match(/lesson\s*0*(\d+)/i);
@@ -203,7 +205,7 @@ function parseWords(text,fallback){
 }
 //PARSE-END
 
-const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg'};
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',txt:'text/plain'};
 const mimeOf=n=>MIME[(n.split('.').pop()||'').toLowerCase()]||'audio/mpeg';
 async function readZip(file){
   const size=file.size,tl=Math.min(size,65557),tail=new DataView(await file.slice(size-tl).arrayBuffer());
@@ -503,9 +505,9 @@ function renderParent(){
     <select id="wl" aria-label="단어 넣을 Lesson">${opt(Ls,pu[0]==='L'?pu:'L1')}</select>
     <textarea id="wt" placeholder="# Lesson 1&#10;want = 원하다&#10;say = 말하다"></textarea>
     <div class="row" style="justify-content:flex-start"><button class="pbtn" id="ws">저장</button><button class="pbtn gh" id="wv">이 Lesson 단어 불러오기</button></div><div class="msg" id="mw"></div><div class="tbl" id="tw"></div></section>
-   <section class="box"><h2 class="h">3. 책 사진</h2><p>Lesson을 고르고 책 페이지를 순서대로 찍어요. 사진은 이 폰에만 저장돼요.</p>
+   <section class="box"><h2 class="h">3. 책 사진</h2><p>Lesson을 고르고 책 페이지를 순서대로 찍어요. 사진은 이 폰에만 저장돼요. 이름이 L1-1.jpg처럼 된 사진과 words.txt가 든 자료 zip을 고르면 Lesson별 사진과 단어가 한 번에 들어가요.</p>
     <select id="pu" aria-label="사진 넣을 단원">${opt(us,pu)}</select>
-    <div class="row" style="justify-content:flex-start"><label class="pbtn"><input type="file" id="fp" accept="image/*" multiple>사진 추가</label><button class="pbtn gh" id="pdel">이 단원 사진 모두 지우기</button></div>
+    <div class="row" style="justify-content:flex-start"><label class="pbtn"><input type="file" id="fp" accept="image/*,.zip" multiple>사진 추가 (사진 또는 자료 zip)</label><button class="pbtn gh" id="pdel">이 단원 사진 모두 지우기</button></div>
     <div class="msg" id="mp"></div><div class="thumbs" id="thumbs"></div></section>
    <section class="box"><h2 class="h">4. 시험 기록</h2><div class="tbl" id="tr"></div></section>
    <section class="box"><h2 class="h">5. 정리</h2><div class="row" style="justify-content:flex-start"><button class="pbtn gh" id="c1">학습 기록 지우기</button><button class="pbtn gh" id="c2">모든 데이터 지우기</button></div><p id="stor"></p></section>
@@ -520,15 +522,16 @@ function renderParent(){
   cleanup.push(()=>thumbURLs.forEach(x=>URL.revokeObjectURL(x)));
   drawA();drawW();drawT();drawP();
   try{navigator.storage.estimate().then(e=>{$('#stor').textContent=`이 폰에 저장된 용량: 약 ${Math.round((e.usage||0)/1048576)}MB`})}catch(e){}
-  $('#fa').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const m=$('#ma');m.className='msg';let n=0;
+  $('#fa').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const m=$('#ma');m.className='msg';let n=0,extra='';
     try{const map=new Map(lib.map(x=>[x.id,x]));
       for(const f of fs){
         if(/\.zip$/i.test(f.name)){const ents=(await readZip(f)).filter(x=>/\.(mp3|m4a|wav|ogg)$/i.test(x.name)&&!/(^|\/)(__MACOSX|\._)/.test(x.name));
-          for(const en of ents){const info=parseName(en.name),id=info.f;m.textContent=`${info.f} 넣는 중…`;const b=await entryBlob(f,en);await tx('audio','readwrite',s=>s.put(b,id));map.set(id,{id,...info});n++}}
+          for(const en of ents){const info=parseName(en.name),id=info.f;m.textContent=`${info.f} 넣는 중…`;const b=await entryBlob(f,en);await tx('audio','readwrite',s=>s.put(b,id));map.set(id,{id,...info});n++}
+          const r=await importPack(f,m);extra+=(r.np?` · 사진 ${r.np}장`:'')+(r.nw?` · 단어 ${r.nw}개`:'')}
         else{const info=parseName(f.name),id=info.f;m.textContent=`${info.f} 넣는 중…`;await tx('audio','readwrite',s=>s.put(f,id));map.set(id,{id,...info});n++}
       }
       lib=[...map.values()];await saveMeta('lib',lib);try{await navigator.storage?.persist?.()}catch(e){}
-      m.textContent=`${n}개 넣었어요`;drawA();
+      m.textContent=`음원 ${n}개${extra} 넣었어요`;drawA();drawW();drawP();
     }catch(err){m.className='msg e';m.textContent=err.message||'넣지 못했어요'}};
   $('#ws').onclick=async()=>{const fb=$('#wl').value,parsed=parseWords($('#wt').value,fb),ks=Object.keys(parsed).filter(k=>parsed[k].length);
     if(!ks.length){$('#mw').className='msg e';$('#mw').textContent='"영어 = 뜻" 형식의 줄을 찾지 못했어요';return}
@@ -536,12 +539,28 @@ function renderParent(){
   $('#wv').onclick=()=>{const u=$('#wl').value;$('#wt').value=`# ${unitName(u)}\n`+(words[u]||[]).map(w=>`${w.en} = ${w.ko}`).join('\n')};
   $('#pu').onchange=()=>{LS.set('pu',$('#pu').value);drawP()};
   $('#fp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const u=$('#pu').value;photos[u]=photos[u]||[];$('#mp').textContent='사진 넣는 중…';
-    for(const f of fs){try{const b=await shrink(f);const k=`${u}/${Date.now()}-${Math.random().toString(36).slice(2,7)}`;await tx('photos','readwrite',s=>s.put(b,k));photos[u].push(k)}catch(err){}}
+    for(const f of fs){if(/\.zip$/i.test(f.name)){try{const r=await importPack(f,$('#mp'));drawW();$('#mw').className='msg';$('#mw').textContent=r.nw?`자료 zip에서 단어 ${r.nw}개를 넣었어요`:''}catch(err){$('#mp').textContent=err.message}continue}
+      try{const b=await shrink(f);const k=`${u}/${Date.now()}-${Math.random().toString(36).slice(2,7)}`;await tx('photos','readwrite',s=>s.put(b,k));photos[u].push(k)}catch(err){}}
     await saveMeta('photos',photos);drawP()};
   $('#thumbs').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;const k=b.dataset.del,u=$('#pu').value;await tx('photos','readwrite',s=>s.delete(k));photos[u]=(photos[u]||[]).filter(x=>x!==k);await saveMeta('photos',photos);drawP()};
   twoTap($('#pdel'),'이 단원 사진 모두 지우기',async()=>{const u=$('#pu').value;for(const k of photos[u]||[])await tx('photos','readwrite',s=>s.delete(k));photos[u]=[];await saveMeta('photos',photos);drawP()});
   twoTap($('#c1'),'학습 기록 지우기',()=>{heard=new Set();pos={};wdone=new Set();tests={};wrong={};saveP();for(const k of Object.keys(localStorage))if(k.startsWith('seed1.pr.'))try{localStorage.removeItem(k)}catch(e){}drawT()});
   twoTap($('#c2'),'모든 데이터 지우기',async()=>{for(const s of['audio','photos','meta'])await tx(s,'readwrite',x=>x.clear());lib=[];words={};photos={};heard=new Set();pos={};wdone=new Set();tests={};wrong={};saveP();go('home')});
+}
+async function importPack(f,msg){
+  const ents=await readZip(f),imgs=[],touched=new Set();let np=0,nw=0;
+  for(const en of ents){const name=en.name.split('/').pop();
+    const m=name.match(/^([LC])(\d+)[-_](\d+)\.(jpe?g|png|webp)$/i);
+    if(m){imgs.push({en,u:m[1].toUpperCase()+(+m[2]),p:+m[3]});continue}
+    if(/\.txt$/i.test(name)&&!name.startsWith('._')){const b=await entryBlob(f,en),parsed=parseWords(await b.text());for(const k of Object.keys(parsed))if(parsed[k].length){words[k]=parsed[k];nw+=parsed[k].length}}}
+  imgs.sort((a,b)=>a.u.localeCompare(b.u)||a.p-b.p);
+  for(const it of imgs){
+    if(!touched.has(it.u)){touched.add(it.u);for(const k of photos[it.u]||[])await tx('photos','readwrite',s=>s.delete(k));photos[it.u]=[]}
+    if(msg)msg.textContent=`${unitName(it.u)} 사진 넣는 중…`;
+    const b=await entryBlob(f,it.en),k=`${it.u}/${Date.now()}-${it.p}-${Math.random().toString(36).slice(2,6)}`;
+    await tx('photos','readwrite',s=>s.put(b,k));photos[it.u].push(k);np++}
+  if(np)await saveMeta('photos',photos);if(nw)await saveMeta('words',words);
+  return{np,nw};
 }
 function twoTap(btn,label,fn){let armed=false,t;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='한 번 더 누르면 지워져요';btn.classList.add('warn');t=setTimeout(()=>{armed=false;btn.textContent=label;btn.classList.remove('warn')},4000);return}clearTimeout(t);armed=false;btn.textContent=label;btn.classList.remove('warn');fn()}}
 async function shrink(file){
