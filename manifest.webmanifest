@@ -1,0 +1,16 @@
+{
+  "name": "Seed 1 공부방",
+  "short_name": "Seed 1",
+  "description": "Seed 1 음원 듣기, 단어 연습, 단어 시험 연습",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b86d9",
+  "theme_color": "#2b86d9",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

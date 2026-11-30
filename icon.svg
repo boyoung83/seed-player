@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#2b86d9"/>
+<rect x="136" y="96" width="240" height="320" rx="26" fill="#f4dfb6"/>
+<path d="M136 122 h240" stroke="#e2c48c" stroke-width="18" stroke-dasharray="22 14"/>
+<g transform="translate(144,138) scale(4)">
+<path d="M28 38 Q27 28 28 16" stroke="#2fa84a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M28 26 Q19 17 13 24 Q20 30 28 26Z" fill="#7ad96f"/><path d="M28 26 Q37 17 43 24 Q36 30 28 26Z" fill="#4fb64f"/>
+<path d="M14 40 L42 40 L38 54 Q28 56 18 54Z" fill="#c9773f"/><rect x="11" y="36" width="34" height="6" rx="2" fill="#de8a4f"/>
+</g>
+<text x="256" y="398" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="44" fill="#ff6b4a">SEED 1</text>
+</svg>
