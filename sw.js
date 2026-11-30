@@ -1,6 +1,6 @@
 // 앱 화면만 캐시해서 오프라인에서도 열리게 함. 음원은 IndexedDB(폰 안)에 따로 저장됨.
-const CACHE = 'seed1-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'seed1-v2';
+const ASSETS = ['./', './index.html', './app.js', './app.css', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
